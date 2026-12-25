@@ -134,5 +134,239 @@
       "text": "Planet maps by Solar System Scope, CC BY 4.0",
       "url": "https://www.solarsystemscope.com/textures/"
     }
+  },
+  {
+    "id": "watch",
+    "name": "Skeleton watch",
+    "kind": "Object",
+    "text": "A moving gear train that shows the visitor's own time",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "watch"
+    },
+    "toggles": {
+      "explode": "Take apart",
+      "glow": "Night glow"
+    },
+    "start": [],
+    "poster": "posters/watch.webp",
+    "page": "pieces.html?piece=watch",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "diamond",
+    "name": "Brilliant diamond",
+    "kind": "Object",
+    "text": "Light traced through 57 facets, in any gem colour",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "diamond"
+    },
+    "toggles": {
+      "fire": "Rainbow fire",
+      "turn": "Turn"
+    },
+    "start": [
+      "fire"
+    ],
+    "poster": "posters/diamond.webp",
+    "page": "pieces.html?piece=diamond",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "black-hole",
+    "name": "Black hole",
+    "kind": "Scene",
+    "text": "Gravity bends the light of its own glowing disc",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "black-hole"
+    },
+    "toggles": {
+      "feed": "Feed it",
+      "tilt": "Tilt"
+    },
+    "start": [],
+    "poster": "posters/black-hole.webp",
+    "page": "pieces.html?piece=black-hole",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "liquid-metal",
+    "name": "Liquid metal",
+    "kind": "Object",
+    "text": "Chrome that flows and leans towards the pointer",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "liquid-metal"
+    },
+    "toggles": {
+      "wild": "Stir",
+      "gold": "Gold"
+    },
+    "start": [],
+    "poster": "posters/liquid-metal.webp",
+    "page": "pieces.html?piece=liquid-metal",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "turbofan",
+    "name": "Jet engine",
+    "kind": "Object",
+    "text": "Spins up and glows, with a cowl that opens on the core",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "turbofan"
+    },
+    "toggles": {
+      "run": "Start engine",
+      "open": "Open cowl"
+    },
+    "start": [
+      "run",
+      "open"
+    ],
+    "poster": "posters/turbofan.webp",
+    "page": "pieces.html?piece=turbofan",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "servers",
+    "name": "Data centre",
+    "kind": "Object",
+    "text": "Three racks with live status lights and patch cables",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "servers"
+    },
+    "toggles": {
+      "on": "Power",
+      "door": "Open doors"
+    },
+    "start": [
+      "on",
+      "door"
+    ],
+    "poster": "posters/servers.webp",
+    "page": "pieces.html?piece=servers",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "processor",
+    "name": "Processor",
+    "kind": "Object",
+    "text": "Signals race along the copper; the lid lifts off the die",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "processor"
+    },
+    "toggles": {
+      "on": "Power",
+      "open": "Lift the lid"
+    },
+    "start": [
+      "on",
+      "open"
+    ],
+    "poster": "posters/processor.webp",
+    "page": "pieces.html?piece=processor",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "lens",
+    "name": "Camera lens",
+    "kind": "Object",
+    "text": "Coated glass, a nine-blade aperture and an exploded view",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "lens"
+    },
+    "toggles": {
+      "stop": "Close aperture",
+      "explode": "Take apart"
+    },
+    "start": [],
+    "poster": "posters/lens.webp",
+    "page": "pieces.html?piece=lens",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "turntable",
+    "name": "Turntable",
+    "kind": "Object",
+    "text": "Lowers its arm onto a spinning record, with mood light",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "turntable"
+    },
+    "toggles": {
+      "play": "Play",
+      "lamp": "Mood light"
+    },
+    "start": [
+      "play",
+      "lamp"
+    ],
+    "poster": "posters/turntable.webp",
+    "page": "pieces.html?piece=turntable",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
+  },
+  {
+    "id": "ocean",
+    "name": "Open ocean",
+    "kind": "Scene",
+    "text": "Rolling sea at sunset, under the moon or in a storm",
+    "tag": "asset-3d",
+    "script": "asset.js",
+    "attrs": {
+      "piece": "ocean"
+    },
+    "toggles": {
+      "night": "Night",
+      "storm": "Storm"
+    },
+    "start": [],
+    "poster": "posters/ocean.webp",
+    "page": "pieces.html?piece=ocean",
+    "credit": {
+      "text": "Original work by Nilesh Verma",
+      "url": "https://github.com/nileshvermaa/website-templates/tree/3d-assets"
+    }
   }
 ]

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D objects by Nilesh Verma</title>
+<script type="module" src="./asset.js"></script>
+<style>
+  :root{--ink:#f2f1ee;--soft:#a5a6a9;--line:rgba(255,255,255,.14);--glass:rgba(14,15,17,.66);--accent:#c4500a}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b0c0e;color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+  .hero{position:relative;height:100svh;min-height:620px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .hero asset-3d{position:absolute;inset:0}
+  .hero.white{--ink:#16181b;--soft:#54585e;--line:rgba(0,0,0,.14);--glass:rgba(255,255,255,.7)}
+  .hero.none{background:linear-gradient(115deg,#e9b27c,#c8695a 45%,#3c3f6b)}
+  header{position:relative;padding:clamp(20px,4vw,48px);pointer-events:none;color:var(--ink)}
+  h1{font:600 clamp(30px,4vw,60px)/1 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
+  [hidden]{display:none!important}
+  header p{margin:12px 0 0} .hero:not(.white) header{text-shadow:0 1px 14px rgba(0,0,0,.55)} header a{color:inherit;pointer-events:auto}
+  .panel{position:relative;margin:0 clamp(12px,2.5vw,32px) clamp(12px,2.5vw,32px);background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(18px);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;color:var(--ink)}
+  .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center} .row span{color:var(--line)}
+  button{font:inherit;color:var(--soft);background:none;border:1px solid transparent;border-radius:8px;padding:7px 13px;min-height:40px;white-space:nowrap;cursor:pointer;transition:color .2s,background .2s}
+  button:hover:not(:disabled){color:var(--ink);border-color:var(--line)} button[aria-pressed=true]{color:#fff;background:var(--accent)} button:disabled{opacity:.35;cursor:default}
+  .paint{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);flex:none} .paint[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px;background:var(--c)}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .code{border-top:1px solid var(--line);padding-top:10px} code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:13px/1.6 "Cascadia Code",Consolas,monospace;scrollbar-width:none} #copy{border-color:var(--line);color:var(--ink)}
+  footer{padding:28px clamp(20px,4vw,48px);color:#8b8d91;font-size:14px;max-width:90ch} footer a{color:#c9cacc}
+</style>
+</head>
+<body>
+<div class="hero" id="hero">
+  <asset-3d id="piece" interactive></asset-3d>
+  <header><h1 id="title"></h1><p><span id="hint"></span> <a href="./">All 3D assets</a></p></header>
+  <div class="panel">
+    <div class="row" id="pieces" role="group" aria-label="Piece"></div>
+    <div class="row"><div class="row" id="toggles" role="group" aria-label="Actions" style="overflow:visible"></div><div class="row" id="paints" role="group" aria-label="Colour" style="padding:4px;overflow:visible;gap:10px"></div></div>
+    <div class="row"><div class="row" id="views" role="group" aria-label="View" style="overflow:visible"></div><span id="bar">|</span><div class="row" id="stages" role="group" aria-label="Background" style="overflow:visible"></div></div>
+    <div class="row code"><code id="code" tabindex="0"></code><button id="copy">Copy tag</button></div>
+  </div>
+</div>
+<footer>Original work by <a href="https://nileshvermaaresume.vercel.app/">Nilesh Verma</a>, built in code with three.js: no downloaded models or textures.</footer>
+<script type="module">
+  import { PIECES } from './asset.js';
+  const $ = id => document.getElementById(id), piece = $('piece'), get = k => piece.getAttribute(k), start = Object.fromEntries((await (await fetch('./catalog.json')).json()).filter(a => a.attrs.piece).map(a => [a.attrs.piece, a.start]));
+  const paints = { diamond: { Clear: '#ffffff', Sapphire: '#7fb8ff', Ruby: '#ff8a9a', Emerald: '#8dffb9', Champagne: '#ffe2a8' }, turbofan: { White: '#e9ebee', Navy: '#12264d', Red: '#a81818', Green: '#0f4a3a', Black: '#131417' }, 'liquid-metal': { Chrome: '#d9dde2', Copper: '#e08a62', Blue: '#5b8cff', Violet: '#a77bff' }, servers: { Blue: '#2f8cff', Green: '#25d98a', Violet: '#8a5cff', Amber: '#ff9d2e' }, processor: { Cyan: '#36c5ff', Green: '#3dff9a', Violet: '#a06bff', Amber: '#ffae3d' }, turntable: { Orange: '#e2572b', Blue: '#3f7bff', Violet: '#9a4dff', Green: '#2fd08a' } };
+  const viewNames = { hero: 'Whole piece', close: 'Close up', front: 'Front', core: 'Core', low: 'Near the water' }, stageNames = { studio: 'Dark studio', white: 'White studio', none: 'Transparent' };
+  const add = (box, key, label, click, css) => { const b = Object.assign(document.createElement('button'), { textContent: css ? '' : label, onclick: click }); b.dataset.key = key; if (css) { b.className = 'paint'; b.style.cssText = `--c:${css};background:${css}`; b.setAttribute('aria-label', label); b.title = label; } $(box).append(b); };
+  const open = k => {
+    const p = PIECES[k], sky = k === 'black-hole' || k === 'ocean'; for (const a of ['color', 'view', ...Object.values(PIECES).flatMap(q => Object.keys(q.toggles))]) piece.removeAttribute(a); if (sky) piece.removeAttribute('stage');
+    for (const a of start[k] ?? []) piece.setAttribute(a, ''); piece.setAttribute('piece', k); history.replaceState(null, '', '?piece=' + k);
+    for (const box of ['toggles', 'paints', 'views']) $(box).replaceChildren(); $('stages').hidden = $('bar').hidden = sky;
+    for (const t in p.toggles) add('toggles', t, p.toggles[t][0], () => piece.toggleAttribute(t)); for (const [n, c] of Object.entries(paints[k] ?? {})) add('paints', c, n, () => piece.setAttribute('color', c), c); for (const v in p.views) add('views', v, viewNames[v], () => piece.setAttribute('view', v));
+    $('title').textContent = p.name; $('hint').textContent = `Drag to look around. Tap for “${Object.values(p.toggles)[0][0]}”.`; fit();
+  };
+  const show = () => {
+    const k = get('piece'), now = { pieces: k, paints: get('color') || Object.values(paints[k] ?? {})[0], views: get('view') || 'hero', stages: get('stage') || 'studio' };
+    $('hero').className = 'hero ' + now.stages; for (const box in now) for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.key === now[box]); for (const b of $('toggles').children) b.setAttribute('aria-pressed', piece.hasAttribute(b.dataset.key));
+    $('code').textContent = '<asset-3d ' + [...piece.attributes].filter(a => !['id', 'y', 'size'].includes(a.name)).map(a => a.value ? `${a.name}="${a.value}"` : a.name).join(' ') + '></asset-3d>';
+  };
+  // keep the piece in the free space above the panel; scenes that fill the frame stay centred
+  const fit = () => { const f = document.querySelector('.panel').offsetHeight / $('hero').clientHeight, sky = $('stages').hidden; piece.setAttribute('y', sky ? .42 : (.55 - f / 2).toFixed(2)); piece.setAttribute('size', innerWidth < innerHeight ? 1 : sky ? 1 : (1.02 - f * .95).toFixed(2)); };
+  for (const k in PIECES) add('pieces', k, PIECES[k].name, () => open(k)); for (const k in stageNames) add('stages', k, stageNames[k], () => piece.setAttribute('stage', k));
+  const asked = new URLSearchParams(location.search).get('piece'); open(Object.hasOwn(PIECES, asked) ? asked : 'watch');
+  new MutationObserver(show).observe(piece, { attributes: true }); show(); addEventListener('resize', fit); $('pieces').querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('copy').onclick = async () => { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy tag', 1500); };
+</script>
+</body>
+</html>
