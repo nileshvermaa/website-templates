@@ -16,12 +16,12 @@ export default {
   views: { hero: { az: 24, el: 12, at: [0, 1.14, 0], w: 1.5, h: 1.24 }, close: { az: -18, el: 10, at: [-.3, .95, .1], w: .62, h: .5 } },
   build() {
     const group = new Group(), body = new Group(); body.position.y = 1.16; group.add(body); body.rotation.x = -.1;
-    const steel = metal('#c9ccd1', .16), brushed = metal('#aeb2b8', .34, { anisotropy: .7 }), brass = metal('#d9a951', .24), rose = metal('#e0a184', .2), blue = metal('#1c3f9e', .18, { clearcoat: .6 }), dark = metal('#33363b', .36);
+    const steel = metal('#dde0e4', .2), brushed = metal('#aeb2b8', .34, { anisotropy: .7 }), brass = metal('#d9a951', .24), rose = metal('#e0a184', .2), blue = metal('#1c3f9e', .18, { clearcoat: .6 }), dark = metal('#33363b', .36);
     const ruby = solid('#a3062c', .08, { transmission: 0, clearcoat: 1, emissive: '#4a0012', emissiveIntensity: .35 }), lume = solid('#dfe8dc', .6, { emissive: '#3dffb0', emissiveIntensity: 0 });
     // Geneva stripes and perlage are ground into the metal: they change how rough it is, not its colour
-    const stripes = canvasMap(1024, 1024, (c, w) => { for (let i = 0; i < 16; i++) { const g = c.createLinearGradient(i * 64, 0, i * 64 + 64, 0); g.addColorStop(0, '#404040'); g.addColorStop(.92, '#d0d0d0'); g.addColorStop(1, '#303030'); c.fillStyle = g; c.fillRect(i * 64, 0, 64, w); } }, false, [.8, .8]);
-    const perlage = canvasMap(1024, 1024, c => { c.fillStyle = '#777'; c.fillRect(0, 0, 1024, 1024); for (let y = 0; y < 18; y++) for (let x = 0; x < 18; x++) { const X = x * 58 + (y % 2) * 29, Y = y * 58; const g = c.createRadialGradient(X - 10, Y - 10, 2, X, Y, 38); g.addColorStop(0, '#ddd'); g.addColorStop(1, '#333'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, 38, 0, TAU); c.fill(); } }, false, [1.1, 1.1]);
-    const striped = metal('#c3c6ca', 1, { roughnessMap: stripes, bumpMap: stripes, bumpScale: .6 }), base = metal('#8f9399', .8, { roughnessMap: perlage, bumpMap: perlage, bumpScale: .8 });
+    const stripes = canvasMap(1024, 1024, (c, w) => { for (let i = 0; i < 16; i++) { const g = c.createLinearGradient(i * 64, 0, i * 64 + 64, 0); g.addColorStop(0, '#4a4a4a'); g.addColorStop(.94, '#6e6e6e'); g.addColorStop(1, '#505050'); c.fillStyle = g; c.fillRect(i * 64, 0, 64, w); } }, false, [.8, .8]);
+    const perlage = canvasMap(1024, 1024, c => { c.fillStyle = '#777'; c.fillRect(0, 0, 1024, 1024); for (let y = 0; y < 18; y++) for (let x = 0; x < 18; x++) { const X = x * 58 + (y % 2) * 29, Y = y * 58; const g = c.createRadialGradient(X - 10, Y - 10, 2, X, Y, 38); g.addColorStop(0, '#757575'); g.addColorStop(1, '#585858'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, 38, 0, TAU); c.fill(); } }, false, [1.1, 1.1]);
+    const striped = metal('#c3c6ca', 1, { roughnessMap: stripes }), base = metal('#8f9399', .8, { roughnessMap: perlage });
     const layer = (z, lift, ...parts) => { const g = new Group(); g.add(...parts); g.position.z = z; g.userData = { z, lift }; body.add(g); return g; }, layers = [];
 
     // case, lugs, crown
@@ -45,8 +45,8 @@ export default {
     const jewel = ([x, y], r = .045) => { const g = new Group(); g.add(mesh(new TorusGeometry(r * 1.25, r * .28, 12, 48), brass), mesh(new CylinderGeometry(r, r, .02, 40).rotateX(TAU / 4), ruby), mesh(new SphereGeometry(r * .3, 16, 12), steel, [0, 0, .008])); g.position.set(x, y, .053); return g; };
     const screw = (x, y, r = .034) => { const g = new Group(); g.add(mesh(new CylinderGeometry(r, r, .022, 32).rotateX(TAU / 4), blue), mesh(new BoxGeometry(r * 1.9, r * .28, .008), dark, [0, 0, .011])); g.rotation.z = x * 9 + y * 5; g.position.set(x, y, .058); return g; };
     const top = bridge([[-.84, .3], [-.78, .74], [-.3, .92], [.2, .9], [.3, .62], [-.02, .52], [-.1, .26], [-.42, .16]], [circle(.17, ...at.barrel), circle(.05, .06, .74)]);
-    const cock = bridge([[.76, -.1], [.8, -.44], [.4, -.86], [-.1, -.88], [-.22, -.7], [-.2, -.3], [.02, -.18], [.16, .16], [.5, .1]], [circle(.1, .47, -.2), circle(.12, .3, -.56)]);
-    layers.push(layer(.012, .16, mesh(top, striped), mesh(cock, striped), jewel(at.third), jewel(at.fourth), jewel([.0, 0], .05), screw(-.68, .42), screw(-.1, .8), screw(.17, .76), screw(.66, -.28), screw(.38, -.76), screw(.62, -.02), screw(-.08, -.78)));
+    const cock = bridge([[.76, -.1], [.8, -.44], [.4, -.86], [-.1, -.88], [-.22, -.7], [-.2, -.3], [.02, -.18], [.16, .16], [.5, .1]], []);
+    layers.push(layer(.012, .16, mesh(top, striped), mesh(cock, striped), jewel(at.third), jewel(at.fourth), jewel([0, 0], .05), jewel([.47, -.2], .06), jewel([.3, -.56], .05), screw(-.68, .42), screw(-.1, .8), screw(.17, .76), screw(.66, -.28), screw(.38, -.76), screw(.62, -.02), screw(-.08, -.78)));
 
     // balance wheel and its hairspring swing 3 times a second
     const spiral = []; for (let i = 0; i <= 420; i++) { const a = i / 420 * TAU * 9; spiral.push([Math.cos(a) * (.03 + .115 * i / 420), Math.sin(a) * (.03 + .115 * i / 420), 0]); }
@@ -57,12 +57,12 @@ export default {
     layers.push(layer(.05, .4, balance, springAt, arm, stone, (() => { const s = screw(-.8, .0); s.position.z = .11; return s; })()));
 
     // chapter ring, markers, hands
-    const print = canvasMap(2048, 2048, (c, w) => { c.fillStyle = '#0b0d11'; c.fillRect(0, 0, w, w); c.translate(w / 2, w / 2); c.fillStyle = '#e9ecef'; for (let i = 0; i < 240; i++) { c.save(); c.rotate(i / 240 * TAU); const m = i % 4 === 0; c.fillRect(-(m ? 3 : 1.5), -w * .492, m ? 6 : 3, m ? 40 : 24); c.restore(); } c.font = '600 44px "Segoe UI",sans-serif'; c.textAlign = 'center'; for (let i = 5; i <= 60; i += 5) { c.save(); c.rotate(i / 60 * TAU); c.fillText(String(i).padStart(2, '0'), 0, -w * .443); c.restore(); } });
+    const print = canvasMap(2048, 2048, (c, w) => { c.fillStyle = '#0b0d11'; c.fillRect(0, 0, w, w); c.translate(w / 2, w / 2); c.fillStyle = '#e9ecef'; for (let i = 0; i < 240; i++) { c.save(); c.rotate(i / 240 * TAU); const m = i % 4 === 0; c.fillRect(-(m ? 3 : 1.5), -w * .492, m ? 6 : 3, m ? 40 : 24); c.restore(); } c.font = '600 52px "Segoe UI",sans-serif'; c.textAlign = 'center'; for (let i = 5; i <= 60; i += 5) { c.save(); c.rotate(i / 60 * TAU); c.fillText(String(i).padStart(2, '0'), 0, -w * .4545); c.restore(); } });
     const ring = plate(disc(.925, [circle(.765)]), .035, .004, 128), uv = ring.attributes.uv, pos = ring.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 1.88 + .5, pos.getY(i) / 1.88 + .5);
-    const marks = i => { const a = i / 12 * TAU; return { p: [Math.sin(a) * .765, Math.cos(a) * .765, .045], r: [0, 0, -a] }; };
-    layers.push(layer(.1, .72, mesh(ring, solid('#ffffff', .42, { map: print, clearcoat: .5 })), copies(new BoxGeometry(.05, .17, .035), steel, 12, marks), copies(new BoxGeometry(.026, .14, .04), lume, 12, marks)));
+    const marks = i => { const a = i / 12 * TAU; return { p: [Math.sin(a) * .745, Math.cos(a) * .745, .045], r: [0, 0, -a] }; };
+    layers.push(layer(.1, .72, mesh(ring, solid('#ffffff', .42, { map: print, clearcoat: .5 })), copies(new BoxGeometry(.05, .12, .035), steel, 12, marks), copies(new BoxGeometry(.028, .095, .04), lume, 12, marks)));
     const hand = (length, width, m) => { const s = new Shape(); s.moveTo(-width * .3, -.1); s.lineTo(width * .3, -.1); s.lineTo(width, length * .22); s.lineTo(0, length); s.lineTo(-width, length * .22); s.closePath(); const i = new Path(); i.moveTo(0, length * .82); i.lineTo(-width * .55, length * .26); i.lineTo(width * .55, length * .26); i.closePath(); s.holes.push(i); const g = new Group(), t = new Shape(); t.moveTo(0, length * .82); t.lineTo(-width * .55, length * .26); t.lineTo(width * .55, length * .26); g.add(mesh(plate(s, .018, .004), m), mesh(plate(t, .012, .001), lume)); return g; };
-    const hour = hand(.5, .055, steel), minute = hand(.76, .042, steel), second = new Group(); minute.position.z = .024; second.position.z = .05;
+    const hour = hand(.5, .07, steel), minute = hand(.74, .05, steel), second = new Group(); minute.position.z = .024; second.position.z = .05;
     second.add(mesh(new BoxGeometry(.009, 1.02, .008), blue, [0, .26, 0]), mesh(new TorusGeometry(.036, .009, 10, 40), blue, [0, -.2, 0]), mesh(new CylinderGeometry(.034, .034, .02, 32).rotateX(TAU / 4), steel));
     layers.push(layer(.155, 1.05, hour, minute, second));
     layers.push(layer(.1, 1.45, mesh(turned([[.93, 0], [1.075, 0], [1.05, .1], [.985, .14], [.95, .135], [.93, .1], [.93, 0]], 220), steel), mesh(turned([[0, .15], [.5, .146], [.85, .135], [.952, .11]], 128, 0, TAU, 0), glass())));
@@ -71,7 +71,7 @@ export default {
     return {
       group, shadow: [.95, .2, .2, .5, .7],
       update({ explode, glow }, t) {
-        const e = stagger(explode, 0, 1); for (const l of layers) l.position.z = l.userData.z + l.userData.lift * e; body.rotation.y = -.5 * e; body.position.z = -.35 * e;
+        const e = stagger(explode, 0, 1); for (const l of layers) l.position.z = l.userData.z + l.userData.lift * e; body.rotation.y = -.5 * e; body.position.z = -.35 * e; group.scale.setScalar(1 - .1 * e);
         const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60, h = d.getHours() % 12 + m / 60, beat = Math.floor(s * 6) / 6;
         second.rotation.z = -beat / 60 * TAU; minute.rotation.z = -m / 60 * TAU; hour.rotation.z = -h / 12 * TAU;
         const swing = Math.sin(t * TAU * 3); balance.rotation.z = swing * 3.6; spring.rotation.z = swing * .5; const breathe = 1 + swing * .05; spring.scale.set(breathe, breathe, 1);

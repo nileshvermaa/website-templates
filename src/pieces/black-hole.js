@@ -1,12 +1,12 @@
 import { skyShader } from './kit.js';
 
 export default {
-  name: 'Black hole', toggles: { feed: ['Feed it', 1.6], tilt: ['Edge on', 2] },
+  name: 'Black hole', toggles: { feed: ['Feed it', 1.6], tilt: ['Tilt', 2] },
   views: { hero: { az: 20, el: 9, at: [0, 0, 0], w: 11, h: 6.6 }, close: { az: -30, el: 24, at: [0, 0, 0], w: 6, h: 4 } },
   build(stage) {
     const sky = skyShader({ uFeed: { value: 0 }, uTilt: { value: 0 } }, `
       uniform float uFeed, uTilt;
-      vec3 stars(vec3 d){ vec3 c = vec3(0.); vec2 uv = vec2(atan(d.z, d.x), asin(clamp(d.y, -1., 1.))); for (float k = 0.; k < 3.; k++) { vec2 g = uv * (38. + k * 46.), i = floor(g), f = fract(g) - .5; float h = h2(i + k * 17.); vec2 o = vec2(h2(i + 3.1), h2(i + 7.7)) - .5; float s = step(.86, h) * exp(-dot(f - o * .7, f - o * .7) * (260. - k * 40.)); c += s * mix(vec3(1., .78, .55), vec3(.62, .78, 1.), h2(i + 1.3)) * (1. + 5. * pow(h2(i + 5.5), 6.)); }
+      vec3 stars(vec3 d){ vec3 c = vec3(0.); vec2 uv = vec2(atan(d.z, d.x), asin(clamp(d.y, -1., 1.))); for (float k = 0.; k < 3.; k++) { vec2 g = uv * (38. + k * 46.), i = floor(g), f = fract(g) - .5; float h = h2(i + k * 17.); vec2 o = vec2(h2(i + 3.1), h2(i + 7.7)) - .5; float s = step(.93, h) * exp(-dot(f - o * .7, f - o * .7) * (260. - k * 40.)); c += s * mix(vec3(1., .78, .55), vec3(.62, .78, 1.), h2(i + 1.3)) * (1. + 5. * pow(h2(i + 5.5), 6.)); }
         float band = exp(-pow(uv.y * 2.4 + .7 * sin(uv.x + 1.), 2.)), n = fbm(uv * vec2(3., 6.)); return c + band * n * n * vec3(.045, .04, .065) + vec3(.10, .045, .03) * band * pow(n, 5.) * 2.; }
       // glowing gas: hot white inside, deep orange outside, sheared into streaks by the faster inner orbits
       vec4 gas(vec3 p, vec3 d){ float r = length(p.xz); if (r < 2.6 || r > 10.5) return vec4(0.); float w = 1.9 * pow(r, -1.5), a = atan(p.z, p.x);
@@ -14,7 +14,7 @@ export default {
         float ring = .72 + .28 * sin(r * 11. + fbm(vec2(r * 2., 1.)) * 6.), dens = smoothstep(2.6, 3.3, r) * smoothstep(10.5, 5., r); dens *= pow(clamp(f * 1.75 - .28, 0., 1.4), 1.6) * ring;
         vec3 v = normalize(vec3(-p.z, 0., p.x)); float beta = .62 / sqrt(r / 2.6), g = sqrt(1. - beta * beta) / (1. + beta * dot(v, d)); g *= sqrt(max(1. - 1.6 / r, .05));    // approaching side brightens and shifts blue
         float T = pow(2.9 / r, .85) * g * (1. + .35 * uFeed); vec3 c = mix(vec3(.55, .05, .008), vec3(1., .36, .07), smoothstep(.12, .5, T)); c = mix(c, vec3(1., .78, .48), smoothstep(.45, .85, T)); c = mix(c, vec3(.86, .93, 1.15), smoothstep(.95, 1.5, T));
-        return vec4(c * dens * pow(g, 3.) * (1.7 + 3. * uFeed) * pow(3.2 / r, 1.3) * 2.4, clamp(dens * .85, 0., 1.)); }
+        return vec4(c * dens * pow(g, 3.) * (1.7 + 3. * uFeed) * pow(3.2 / r, 1.3) * 3.4, clamp(dens * 2.4, 0., 1.)); }
       vec3 shade(vec3 o, vec3 d){
         float c0 = cos(uTilt), s0 = sin(uTilt); mat3 R = mat3(1., 0., 0., 0., c0, s0, 0., -s0, c0); o = R * o; d = R * d;
         vec3 p = o, v = d, col = vec3(0.); float clear = 1., near = 1e9; vec3 h = cross(o, d); float h2_ = dot(h, h); bool gone = false;

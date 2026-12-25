@@ -4,6 +4,7 @@ Realistic, interactive 3D assets that run in real time on the visitor's GPU (Thr
 
 - `<cosmos-scene>`: Earth, Moon and solar system backgrounds
 - `<car-scene>`: Lamborghini Aventador, Ferrari 488 GTB, Aston Martin One-77
+- `<asset-3d>`: watch, diamond, black hole, liquid metal, jet engine, data centre, processor, camera lens, turntable, ocean
 
 Live: https://nileshvermaa.github.io/website-templates/3d-assets/
 
@@ -13,7 +14,7 @@ Live: https://nileshvermaa.github.io/website-templates/3d-assets/
 2. Add one entry to `dist/catalog.json`. The gallery page and the "3D Assets" section of the portfolio both read that file, so it appears in both.
 3. Push this branch, then run **Deploy to GitHub Pages** in the Actions tab with the branch name `3d-assets`.
 
-Once a site uses these files, keep `car.js`, `cosmos.js`, `catalog.json` and the asset folders at the same addresses.
+Once a site uses these files, keep `car.js`, `cosmos.js`, `asset.js`, `catalog.json` and the asset folders at the same addresses.
 
 # Space scenes
 
@@ -83,6 +84,33 @@ Copy `dist/car.js` and the `dist/cars/` folder to the site, side by side. Then:
 Change them any time from your own buttons: `car.toggleAttribute('on')`, `car.setAttribute('view', 'rear')`. Events: `ready`, `change` (after a tap), `error`, `unsupported`.
 
 It pauses off screen, respects reduced motion and lowers its resolution on slow GPUs, like the space scenes. Iframe version: `embed.html?car=one77&view=rear&on&interactive`.
+
+# Objects and scenes
+
+One file, no models or textures to host: everything is built in code. Copy `dist/asset.js` to the site, then:
+
+```html
+<script type="module" src="/assets/asset.js"></script>
+
+<asset-3d piece="turbofan" run open interactive style="height:70vh"></asset-3d>
+```
+
+| `piece` | Switches | Views besides `hero` |
+|---|---|---|
+| `watch` (shows the visitor's local time) | `explode`, `glow` | `close` |
+| `diamond` | `fire`, `turn` | `close` |
+| `black-hole` | `feed`, `tilt` | `close` |
+| `liquid-metal` | `wild`, `gold` | `close` |
+| `turbofan` | `run`, `open` | `front`, `core` |
+| `servers` | `on`, `door` | `close` |
+| `processor` | `on`, `open` | `close` |
+| `lens` | `stop`, `explode` | `front` |
+| `turntable` | `play`, `lamp` | `close` |
+| `ocean` | `night`, `storm` | `low` |
+
+`view`, `stage`, `x`, `y`, `size`, `spin`, `interactive`, the events and the pausing work as they do for cars. `color` sets the gem, paint or light colour of `diamond`, `turbofan`, `liquid-metal`, `servers`, `processor` and `turntable`. `black-hole` and `ocean` fill the frame, so `stage` does nothing there. Tapping a part switches what it belongs to. Iframe version: `embed.html?piece=watch&explode&interactive`.
+
+New piece: add a file to `src/pieces/`, list it in `src/asset.js`, then run `npm run build`.
 
 ## Commands
 

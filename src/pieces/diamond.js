@@ -1,6 +1,6 @@
-import { Group, Color, Vector3, Vector4, ShaderMaterial, Matrix4, FrontSide, CylinderGeometry, SphereGeometry } from 'three';
+import { Group, Color, Vector3, Vector4, ShaderMaterial, Matrix4, FrontSide, SphereGeometry } from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
-import { TAU, metal, mesh, lathe } from './kit.js';
+import { TAU, metal, mesh, lathe, tube } from './kit.js';
 
 /** The 57 facets of a round brilliant as planes: dot(n, p) = d. */
 function facets() {
@@ -33,8 +33,8 @@ export default {
         varying vec3 vP; uniform vec4 P[N]; uniform vec3 uColor; uniform float uFire; uniform mat4 uInv, uRot;
         // the jeweller's light box: a dark room, a bright ring overhead and a scatter of point lights that make the sparkle
         vec3 room(vec3 d){ d = mat3(uRot) * d; float up = d.y, a = atan(d.z, d.x);
-          float v = .035 + .5 * smoothstep(-.2, 1., up) + 2.6 * smoothstep(.10, .02, abs(up - .62)) * (.55 + .45 * step(.0, sin(a * 5.))) + 1.8 * smoothstep(.93, .97, up) + .9 * smoothstep(.12, .02, abs(up - .12)) * step(.35, sin(a * 3. + 1.));
-          vec2 g = vec2(a * 3.2, up * 7.), c = fract(g) - .5; float h = fract(sin(dot(floor(g), vec2(12.9, 78.2))) * 43758.5); v += step(.62, h) * smoothstep(.2, .04, length(c)) * 9. * h * (.6 + uFire);
+          float v = .035 + .26 * smoothstep(-.2, 1., up) + 3.4 * smoothstep(.10, .02, abs(up - .62)) * (.55 + .45 * step(.0, sin(a * 5.))) + 1.8 * smoothstep(.93, .97, up) + .9 * smoothstep(.12, .02, abs(up - .12)) * step(.35, sin(a * 3. + 1.));
+          vec2 g = vec2(a * 3.2, up * 7.), c = fract(g) - .5; float h = fract(sin(dot(floor(g), vec2(12.9, 78.2))) * 43758.5); v += step(.62, h) * smoothstep(.2, .04, length(c)) * 12. * h * (.6 + uFire);
           return vec3(v) * mix(vec3(.93, .97, 1.05), vec3(1.06, 1., .93), h); }
         void hit(vec3 o, vec3 d, out float t, out vec3 n){ t = 1e9; n = vec3(0.); for (int i = 0; i < N; i++) { float k = dot(P[i].xyz, d); if (k > 1e-5) { float s = (P[i].w - dot(P[i].xyz, o)) / k; if (s < t) { t = s; n = P[i].xyz; } } } }
         float fresnel(float c, float eta){ float s = eta * eta * (1. - c * c); if (s > 1.) return 1.; float t = sqrt(1. - s), a = (eta * c - t) / (eta * c + t), b = (c - eta * t) / (c + eta * t); return .5 * (a * a + b * b); }
@@ -53,7 +53,7 @@ export default {
     // four claws on a turned stand
     const gold = metal('#d8dade', .14);
     group.add(mesh(lathe([[0, 0], [.5, 0], [.52, .015], [.5, .04], [.14, .075], [.05, .16], [.036, .3], [.05, .345], [0, .35]], 128), gold));
-    for (let i = 0; i < 4; i++) { const g = new Group(), a = mesh(new CylinderGeometry(.017, .024, .86, 20), gold, [.41, .64, 0]); a.rotation.z = -.92; const tip = mesh(new SphereGeometry(.03, 24, 16), gold, [.752, .9, 0]); g.add(a, tip); g.rotation.y = i / 4 * TAU + TAU / 8; group.add(g); }
+    for (let i = 0; i < 4; i++) { const g = new Group(); g.add(mesh(tube([[.02, -.79, 0], [.2, -.6, 0], [.5, -.33, 0], [.8, -.065, 0], [.89, .0, 0], [.868, .055, 0], [.795, .092, 0]], .017, 90), gold), mesh(new SphereGeometry(.022, 24, 16), gold, [.79, .094, 0])); g.rotation.y = i / 4 * TAU + TAU / 8; gem.add(g); }
     let angle = 0;
     return { group, color, shadow: [.5, .5, .5, .42, .75], update({ fire, turn: fast }, t, dt) { angle += dt * (.12 + fast * .8); gem.rotation.y = angle; gem.updateWorldMatrix(true, true); const m = gem.children[0]; material.uniforms.uInv.value.copy(m.matrixWorld).invert(); material.uniforms.uRot.value.extractRotation(m.matrixWorld); material.uniforms.uFire.value = fire; } };
   },

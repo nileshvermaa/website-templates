@@ -13,7 +13,7 @@ const around = (count, z, from = 0, sweep = TAU) => i => ({ p: [0, 0, z], r: [0,
 
 export default {
   name: 'Jet engine', toggles: { run: ['Start engine', 5], open: ['Open cowl', 1.6] },
-  views: { hero: { az: 42, el: 8, at: [0, 1.12, -.12], w: 1.62, h: 1.18 }, front: { az: 8, el: 4, at: [0, 1.12, 0], w: 1.25, h: 1.1 }, core: { az: 78, el: 9, at: [.2, 1.12, -.3], w: .9, h: .6 } },
+  views: { hero: { az: 58, el: 6, at: [0, 1.3, -.2], w: 1.7, h: 1.42 }, front: { az: 8, el: 4, at: [0, 1.12, 0], w: 1.25, h: 1.1 }, core: { az: 78, el: 9, at: [.2, 1.12, -.3], w: .9, h: .6 } },
   build() {
     const group = new Group(), engine = new Group(), color = new Color('#e9ebee'); engine.position.y = 1.16; group.add(engine);
     const paint = solid('#ffffff', .3, { clearcoat: 1, clearcoatRoughness: .04 }); paint.color = color; const lip = metal('#dfe2e6', .09), titan = metal('#7d8794', .26), steel = metal('#b9bdc3', .22), dark = metal('#3a3d42', .4), liner = solid('#23262a', .7), hot = metal('#8a6a4c', .38), bronze = metal('#b08a54', .3), carbon = solid('#15181d', .28, { clearcoat: .8, clearcoatRoughness: .12 });
@@ -32,7 +32,7 @@ export default {
     fan.add(mesh(turned([[.205, .36], [.207, .5], [.185, .6], [.14, .7], [.085, .775], [.035, .815], [0, .825]], 128, 0, TAU, 0), solid('#ffffff', .25, { map: swirl, clearcoat: 1 })));
 
     // outlet guide vanes and the core case, cut away on the side of the door
-    engine.add(copies(blade(.43, .75, () => .13, u => -.22, .012), steel, 34, around(34, .06)));
+    engine.add(copies(blade(.43, .75, () => .13, u => -.22, .012), steel, 18, around(18, .06, .03, Math.PI * .98)));
     const cut = (points, m) => engine.add(sector(points, Math.PI * .94, Math.PI * 1.02, m));
     cut([[.4, .3], [.43, .26], [.435, 0], [.4, -.35], [.42, -.62], [.4, -.95], [.385, -.95], [.4, -.62], [.38, -.35], [.41, 0], [.4, .3]], titan);
     for (const z of [.2, -.06, -.37, -.6, -.93]) cut([[.4, z], [.45, z], [.45, z - .018], [.4, z - .018], [.4, z]], dark);
@@ -59,8 +59,8 @@ export default {
     for (const s of [-1, 1]) { const rail = mesh(new CylinderGeometry(.018, .018, .68, 20), dark, [s * .68, -1.02, -.18]); rail.rotation.x = TAU / 4; engine.add(rail); }
     const light = new PointLight('#ff7a2a', 0, 1.6, 1.6); light.position.set(.22, 0, -.5); engine.add(light); let turn = 0;
     return { group, color, shadow: [.72, .62, .1, .55, .75], update({ run, open }, t, dt) {
-      const speed = run * run; turn += dt * speed * 17 + dt * .12; fan.rotation.z = -turn; core.rotation.z = -turn * 1.37; door.rotation.z = open * 1.32;
-      const flicker = 1 + .08 * Math.sin(t * 47) + .06 * Math.sin(t * 31.3), burn = Math.max(0, run - .25) * 1.33 * flicker; burner.emissiveIntensity = burn * 5; flame.emissiveIntensity = burn * 2.2; light.intensity = burn * 1.6; engine.position.x = Math.sin(t * 90) * .0006 * run;
+      const speed = run * run; turn += dt * speed * 17 + dt * .12; fan.rotation.z = -turn; core.rotation.z = -turn * 1.37; door.rotation.z = open * 1.42;
+      const flicker = 1 + .08 * Math.sin(t * 47) + .06 * Math.sin(t * 31.3), burn = Math.max(0, run - .25) * 1.33 * flicker; burner.emissiveIntensity = burn * 5; flame.emissiveIntensity = burn * 2.2; light.intensity = burn * .7; engine.position.x = Math.sin(t * 90) * .0006 * run;
     } };
   },
 };

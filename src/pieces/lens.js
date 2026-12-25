@@ -10,8 +10,8 @@ export default {
   views: { hero: { az: 32, el: 10, at: [0, .82, 0], w: 1.3, h: .98 }, front: { az: 6, el: 5, at: [0, .82, .3], w: .8, h: .72 } },
   build() {
     const group = new Group(), body = new Group(); body.position.y = .84; group.add(body);
-    const black = metal('#17181b', .38), satin = metal('#26282c', .3), rubber = solid('#0c0c0d', .8), silver = metal('#c5c9ce', .2), brass = metal('#c89a4e', .25), red = solid('#c3151b', .35, { clearcoat: 1 }), inside = solid('#050506', .75), blade = metal('#2c2f34', .34);
-    const coat = (c, t) => glass('#04050a', .05, { iridescence: 1, iridescenceIOR: 2.1, iridescenceThicknessRange: [t, t], specularColor: c, ior: 1.75, envMapIntensity: 1.2 });
+    const black = metal('#2b2d32', .36), satin = metal('#4a4e55', .3), rubber = solid('#141416', .7), silver = metal('#c5c9ce', .2), brass = metal('#c89a4e', .25), red = solid('#c3151b', .35, { clearcoat: 1 }), inside = solid('#050506', .75), blade = metal('#5c626b', .36);
+    const coat = (c, t) => glass('#04050a', .05, { iridescence: 1, iridescenceIOR: 2.1, iridescenceThicknessMaximum: t, specularColor: c, ior: 1.75, envMapIntensity: .75 });
     const layers = [], layer = (z, lift, ...parts) => { const g = new Group(); g.add(...parts); g.position.z = z; g.userData = { z, lift }; layers.push(g); body.add(g); return g; };
     const wall = (r, r2, a, b, bevel = .012) => turned([[r2, a], [r - bevel, a], [r, a - bevel], [r, b + bevel], [r - bevel, b], [r2, b], [r2, a]], 200);
     const engraved = (r, len, z, draw) => { const g = turned([[r, z - len / 2], [r, z + len / 2]], 200, 0, TAU, 0); return mesh(g, solid('#ffffff', .4, { map: canvasMap(4096, 160, (c, w, h) => { c.fillStyle = '#101114'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; draw(c, w, h); }) })); };
@@ -40,6 +40,6 @@ export default {
     for (const l of layers) l.traverse(o => { o.userData.toggle ??= 'explode'; if (o.material?.transparent) o.renderOrder = 3; });
 
     const cradle = new Group(); for (const z of [-.24, .3]) { const c = mesh(turned([[.732, z - .022], [.762, z - .022], [.762, z + .022], [.732, z + .022], [.732, z - .022]], 60, -.62, 1.24), silver); cradle.add(c); } for (const s of [-1, 1]) cradle.add(mesh(new CylinderGeometry(.016, .016, .6, 20).rotateX(TAU / 4), silver, [s * .3, -.72, .03])); for (const [x, z] of [[-.3, -.24], [.3, -.24], [-.3, .3], [.3, .3]]) cradle.add(mesh(new CylinderGeometry(.014, .03, .11, 24), silver, [x, -.785, z])); body.add(cradle);
-    return { group, shadow: [.44, .42, .12, .4, .7], update({ stop, explode }, t) { const e = stagger(explode, 0, 1); for (const l of layers) l.position.z = l.userData.z + l.userData.lift * e * 1.05; for (const b of blades) b.rotation.z = -stop * .78; body.rotation.y = e * .5; body.position.z = -.12 * e; } };
+    return { group, shadow: [.44, .42, .12, .4, .7], update({ stop, explode }, t) { const e = stagger(explode, 0, 1); for (const l of layers) l.position.z = l.userData.z + l.userData.lift * e * 1.05; for (const b of blades) b.rotation.z = stop * .7; body.rotation.y = -e * .55; group.scale.setScalar(1 - .22 * e); } };
   },
 };

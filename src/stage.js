@@ -91,17 +91,16 @@ export class Stage extends HTMLElement {
 
   // ---------- studio ----------
   buildStage() {
-    const pm = new PMREMGenerator(this.gl), room = (sky, floor, panels) => {
-      const s = new Scene(); s.add(new Mesh(new SphereGeometry(20, 32, 16), new ShaderMaterial({ side: BackSide, uniforms: { a: { value: new Color(sky) }, b: { value: new Color(floor) } }, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    const room = this.room = (sky, floor, panels) => {
+      const pm = new PMREMGenerator(this.gl), s = new Scene(); s.add(new Mesh(new SphereGeometry(20, 32, 16), new ShaderMaterial({ side: BackSide, uniforms: { a: { value: new Color(sky) }, b: { value: new Color(floor) } }, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
         fragmentShader: 'varying vec3 v; uniform vec3 a, b; void main(){ gl_FragColor = vec4(mix(b, a, smoothstep(-.06, .5, v.y)), 1.); }' })));
       for (const [x, y, z, w, h, d, p, c = '#ffffff'] of panels) { const m = new Mesh(new BoxGeometry(w, h, d), new MeshBasicMaterial({ color: new Color(c).multiplyScalar(p) })); m.position.set(x, y, z); s.add(m); }
-      const e = pm.fromScene(s, .012, .1, 60, { size: COARSE ? 256 : 512 }); s.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); return e;
+      const e = pm.fromScene(s, .012, .1, 60, { size: COARSE ? 256 : 512 }); s.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); pm.dispose(); return e;
     };
     this.envs = {
       studio: room('#0a0c10', '#030304', [[0, 9, 0, 5, .2, 11, 5.5], [-9.5, 3.4, 1, .2, 2.6, 13, 4.2, '#eef4ff'], [9.5, 3.2, -1, .2, 2, 13, 3.4, '#fff4e6'], [0, 2.6, 13, 9, 1.5, .2, 2.2], [0, 3, -13, 10, 1.2, .2, 4, '#dfeaff'], [-8, 5, -9, .2, 3, 4, 5], [8, 5, -9, .2, 3, 4, 5]]),
       white: room('#c9d0d8', '#8d9196', [[0, 9, 0, 9, .2, 13, 3], [-12, 4, 0, .2, 5, 15, 1.7], [12, 4, 0, .2, 5, 15, 1.7], [-11, .9, 0, .2, 1.1, 18, .02], [11, .9, 0, .2, 1.1, 18, .02], [0, .9, 13, 12, 1, .2, .03], [0, .9, -13, 12, 1, .2, .03]]),
     };
-    pm.dispose();
     this.back = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { uBase: { value: this.base }, uKey: { value: 1 }, uAspect: { value: 1 }, uWhite: { value: 0 } },
       vertexShader: 'varying vec2 v; void main(){ v = position.xy; gl_Position = vec4(position.xy, 1., 1.); }',
       fragmentShader: `varying vec2 v; uniform vec3 uBase; uniform float uKey, uAspect, uWhite; void main(){ vec2 p = v * vec2(uAspect, 1.) * .55; float g = exp(-dot(p - vec2(0., .16), p - vec2(0., .16)) * 2.1);

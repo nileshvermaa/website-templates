@@ -1,15 +1,16 @@
-import { Group, BoxGeometry, CylinderGeometry, Shape, Color, SphereGeometry, PointLight } from 'three';
-import { TAU, metal, solid, glass, mesh, lathe, plate, roundRect, copies, canvasMap, random, stagger, tube, disc, circle } from './kit.js';
+import { Group, BoxGeometry, CylinderGeometry, Shape, Color, PlaneGeometry, ShaderMaterial, PointLight } from 'three';
+import { TAU, metal, solid, mesh, lathe, plate, roundRect, copies, canvasMap, random, stagger, tube, circle } from './kit.js';
+import { ADDITIVE } from '../stage.js';
 
 const wood = (rnd, dark) => canvasMap(2048, 1024, (c, w, h) => { c.fillStyle = dark ? '#5a3115' : '#fff'; c.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { const y = rnd() * h, a = 6 + rnd() * 16, f = .001 + rnd() * .0022, p = rnd() * 7; c.strokeStyle = dark ? `hsla(${20 + rnd() * 10} ${50 + rnd() * 15}% ${8 + rnd() * 26}% / ${.05 + rnd() * .22})` : `rgba(0,0,0,${rnd() * .16})`; c.lineWidth = .6 + rnd() * rnd() * 7; c.beginPath(); for (let x = -20; x <= w + 20; x += 32) c.lineTo(x, y + Math.sin(x * f + p + y * .004) * a + Math.sin(x * .0071 + p) * 2); c.stroke(); } for (let i = 0; i < 5000; i++) { c.fillStyle = dark ? 'rgba(20,8,2,.35)' : 'rgba(0,0,0,.5)'; c.fillRect(rnd() * w, rnd() * h, 5 + rnd() * 22, 1); } }, dark);
 
 export default {
   name: 'Turntable', toggles: { play: ['Play', 1.8], lamp: ['Mood light', 1] },
   views: { hero: { az: 30, el: 27, at: [0, .3, 0], w: 1.32, h: .84 }, close: { az: 58, el: 17, at: [.35, .34, .1], w: .62, h: .42 } },
-  build() {
+  build(stage) {
     const group = new Group(), rnd = random(5), color = new Color('#e2572b');
     const walnut = solid('#ffffff', .42, { map: wood(rnd, true), bumpMap: wood(random(5), false), bumpScale: .5, clearcoat: .55, clearcoatRoughness: .22 }), alu = metal('#c9ccd0', .22), polish = metal('#e3e5e8', .08), deck = metal('#1b1c1f', .42), dark = solid('#0d0e10', .5), rubber = solid('#121315', .85), stylusRed = solid('#d1301c', .35, { clearcoat: 1 });
-    const flat = g => g.rotateX(-TAU / 4), body = flat(plate(roundRect(2.05, 1.62, .07), .17, .014)), uv = body.attributes.uv, p = body.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 2.1 + .5, (p.getZ(i) + p.getY(i)) / 1.8 + .5);
+    const flat = g => g.rotateX(-TAU / 4), body = flat(plate(roundRect(2.05, 1.62, .07), .17, .014)), uv = body.attributes.uv, p = body.attributes.position; for (let i = 0; i < uv.count; i++) Math.abs(body.attributes.normal.getX(i)) > .72 ? uv.setXY(i, p.getZ(i) / 2.1 + .5, p.getY(i) / 1.8 + .2) : uv.setXY(i, p.getX(i) / 2.1 + .5, (p.getZ(i) + p.getY(i)) / 1.8 + .5);
     group.add(mesh(body, walnut, [0, .09, 0]), mesh(flat(plate(roundRect(1.93, 1.5, .045), .012, .004)), deck, [0, .256, 0]));
     group.add(copies(lathe([[0, 0], [.095, 0], [.1, .012], [.1, .05], [.08, .062], [.06, .062], [.06, .095], [0, .095]], 64), polish, 4, i => ({ p: [(i & 1 ? 1 : -1) * .86, 0, (i & 2 ? 1 : -1) * .64] })));
 
@@ -34,11 +35,15 @@ export default {
     // controls
     const knob = lathe([[0, 0], [.058, 0], [.06, .006], [.056, .03], [.05, .034], [0, .034]], 96), start = mesh(knob, alu, [-.8, .268, .6]), lampMat = solid('#1a0703', .4, { emissive: '#ffffff', emissiveIntensity: .15 }); lampMat.emissive = color; start.userData.toggle = 'play'; group.add(start, mesh(new CylinderGeometry(.013, .013, .008, 24), lampMat, [-.68, .27, .6]));
     const slot = mesh(new BoxGeometry(.03, .004, .42), dark, [.82, .269, .4]), slider = mesh(plate(roundRect(.07, .04, .008), .025, .004).rotateX(-TAU / 4), alu, [.82, .27, .4]); group.add(slot, slider, copies(new BoxGeometry(.022, .003, .003), alu, 11, i => ({ p: [.86, .2695, .21 + i * .038] })));
-    const under = mesh(new BoxGeometry(1.9, .008, 1.46), solid('#0a0a0a', .6, { emissive: '#ffffff', emissiveIntensity: 0 }), [0, .082, 0]); under.material.emissive = color; group.add(under); const glow = new PointLight('#fff', 0, 2.2, 1.7); glow.position.set(0, .05, .95); const glow2 = glow.clone(); glow2.position.set(.2, .7, -.3); group.add(glow, glow2);
+    // light spilling from under the plinth onto the floor
+    const spill = mesh(new PlaneGeometry(6, 6), new ShaderMaterial({ ...ADDITIVE, uniforms: { c: { value: color }, k: { value: 0 } }, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `varying vec2 p; uniform vec3 c; uniform float k; void main(){ float s = max(length(max(abs(p) - vec2(.96, .74), 0.)) - .05, 0.); gl_FragColor = vec4(c * k * (exp(-s * 7.) * .85 + exp(-s * 2.4) * .22) * smoothstep(1.9, .8, s), 0.);
+        #include <colorspace_fragment>
+      }` }), [0, .006, 0]); spill.rotation.x = -TAU / 4; spill.renderOrder = -3; spill.layers.set(1); group.add(spill); const glow = new PointLight('#fff', 0, 2.6, 1.7); glow.position.set(.3, .95, -.5); group.add(glow);
     let turn = 0, played = 0;
     return { group, color, shadow: [1.02, .8, .07, .16, .8], update({ play, lamp }, t, dt) {
       const lift = stagger(play, 0, .3) - stagger(play, .72, 1), over = stagger(play, .22, .75); played = play > .98 ? (played + dt * .004) % .22 : played * Math.exp(-dt * 2); turn += dt * TAU * (100 / 3 / 60) * stagger(play, .05, .5); platter.rotation.y = -turn;
-      arm.rotation.y = -(over * (.40 + played)) + .0; tilt.rotation.x = .012 + (1 - over) * -.014 + stagger(play, .72, 1) * .0 - lift * .07; tilt.rotation.z = Math.sin(turn) * .0015 * play; lampMat.emissiveIntensity = .15 + 3 * play; under.material.emissiveIntensity = lamp * 3; for (const g of [glow, glow2]) { g.color.copy(color); g.intensity = lamp * (g === glow ? .9 : .35) * (1 + .12 * play * Math.sin(t * 8.4)); }
+      arm.rotation.y = -(over * (.40 + played)); tilt.rotation.x = .012 + (1 - over) * -.014 - lift * .07; tilt.rotation.z = Math.sin(turn) * .0015 * play; lampMat.emissiveIntensity = .15 + 3 * play; const beat = lamp * (1 + .14 * play * Math.sin(t * 8.4)); spill.material.uniforms.k.value = beat * (stage.stage === 'white' ? .25 : 1); glow.color.copy(color); glow.intensity = beat * .45;
     } };
   },
 };

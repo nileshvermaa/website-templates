@@ -14,7 +14,7 @@ import ocean from './pieces/ocean.js';
 /* Each piece: { name, views, toggles: { attribute: [label, seconds to settle] }, build(stage) }.
    build returns { group?, sky?, shadow?, update(state, time, dt), tap?(object) }. A piece with a sky shader fills the frame and needs no studio. */
 export const PIECES = { watch, diamond, 'black-hole': blackHole, 'liquid-metal': liquid, turbofan, servers, processor, lens, turntable, ocean };
-const TOGGLES = [...new Set(Object.values(PIECES).flatMap(p => Object.keys(p.toggles)))];
+export const TOGGLES = [...new Set(Object.values(PIECES).flatMap(p => Object.keys(p.toggles)))];
 
 class AssetScene extends Stage {
   static source = 'piece';
@@ -30,12 +30,12 @@ class AssetScene extends Stage {
     if (this.piece.sky) { this.sky = new Mesh(new PlaneGeometry(2, 2), this.piece.sky); this.sky.frustumCulled = false; this.sky.layers.set(1); this.group.add(this.sky); }
     else {
       this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = PCFShadowMap;
-      const key = new DirectionalLight('#fff6ea', 2.2); key.position.set(2.6, 5, 3.4); key.castShadow = true; key.shadow.mapSize.setScalar(COARSE ? 1024 : 2048); key.shadow.radius = 5; key.shadow.normalBias = .012; key.shadow.bias = -.0004;
+      const key = new DirectionalLight('#fff6ea', 3); key.position.set(2.6, 5, 3.4); key.castShadow = true; key.shadow.mapSize.setScalar(COARSE ? 1024 : 2048); key.shadow.radius = 5; key.shadow.normalBias = .012; key.shadow.bias = -.0004;
       Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 1, far: 12 }); key.target.position.set(0, .8, 0); this.group.add(key, key.target, this.piece.group);
       this.piece.group.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = o.receiveShadow = true; });
       if (this.piece.shadow) this.group.add(this.ground(...this.piece.shadow));
     }
-    this.scene.add(this.group); this.setStage(); this.cam = null; this.layout();
+    this.camera.fov = spec.fov ?? 24; this.scene.add(this.group); this.setStage(); this.cam = null; this.orbit.set(0, 0); this.vel.set(0, 0); this.turn = 0; this.layout();
     this.ready = true; this.last = 0; this.draw(); this.canvas.style.opacity = 1; this.toggle(); this.dispatchEvent(new Event('ready'));
   }
 
@@ -67,7 +67,7 @@ class AssetScene extends Stage {
     if (!dt) for (const k in this.now) this.now[k] = +this.hasAttribute(k);
     this.aim(this.viewSpec, dt);
     const c = this.getAttribute('color'); if (c && this.piece.color) this.piece.color.lerp(this.tint = (this.tint ?? new Color()).set(c), dt ? 1 - Math.exp(-dt * 5) : 1);
-    this.scene.environmentIntensity = this.stage === 'white' ? .8 : 1.3; const f = this.floor.material.uniforms; f.uKey.value = 1.5; f.uLen.value = 1.1;
+    this.scene.environmentIntensity = this.stage === 'white' ? .8 : 1.7; const f = this.floor.material.uniforms; f.uKey.value = 1.5; f.uLen.value = 1.1;
     this.piece.update(this.now, this.time, dt);
     if (this.sky) { const u = this.sky.material.uniforms; u.uTime.value = this.time; u.uEye.value.copy(this.camera.position); u.uUnproject.value.copy(this.camera.projectionMatrixInverse); u.uCam.value.copy(this.camera.matrixWorld); }
     this.gl.render(this.scene, this.camera);
