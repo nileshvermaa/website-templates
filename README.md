@@ -1,95 +1,103 @@
-# website-templates
+# Website assets
 
-A single repository that holds many website templates — **one template per branch**.
-Templates can be static HTML, Node-built (Vite/Next/etc.), **or PHP/WordPress themes**.
+Realistic, interactive 3D assets that run in real time on the visitor's GPU (Three.js, custom shaders). Each one is a single HTML tag.
 
-The `main` branch contains no website. It only holds the documentation, a shared
-composite action, and the GitHub Actions deploy workflows. Every actual website
-lives on its own branch (`portfolio`, `saas-landing`, `lumen-wellness`, …)
-created from `main`.
+- `<cosmos-scene>`: Earth, Moon and solar system backgrounds
+- `<car-scene>`: Lamborghini Aventador, Ferrari 488 GTB, Aston Martin One-77
 
-## How it works
+Live: https://nileshvermaa.github.io/website-templates/3d-assets/
 
-```
-main ───────────────► docs + deploy workflows (no website)
-  ├── portfolio ─────► a portfolio website template
-  ├── saas-landing ──► a SaaS landing-page template
-  └── <your-branch> ─► created whenever you ask for a new kind of site
-```
+## Adding an asset to the series
 
-You never have to merge anything. To get a new template you create a new
-branch off `main`, build the site there, and push it. To preview/share any
-template you trigger a deploy workflow and pick the branch.
+1. Put its page, script and a 1280x720 poster in `dist/`.
+2. Add one entry to `dist/catalog.json`. The gallery page and the "3D Assets" section of the portfolio both read that file, so it appears in both.
+3. Push this branch, then run **Deploy to GitHub Pages** in the Actions tab with the branch name `3d-assets`.
 
-## Deploying / previewing a template
+Once a site uses these files, keep `car.js`, `cosmos.js`, `catalog.json` and the asset folders at the same addresses.
 
-Both deploys are **manual** (`workflow_dispatch`) — go to the repo's
-**Actions** tab, pick the workflow, click **Run workflow**, and type the branch
-name of the template you want to deploy.
+# Space scenes
 
-### GitHub Pages (free, all templates live at once)
+## Use it on a site
 
-Workflow: **Deploy to GitHub Pages**.
+Copy the `dist/cosmos.js` file and the `dist/textures/` folder to the site, side by side. Then:
 
-- Publishes the chosen branch into `gh-pages/<branch>/`.
-- All previously deployed templates stay live, so you get a gallery:
-  - Index:    `https://nileshvermaa.github.io/website-templates/`
-  - Template: `https://nileshvermaa.github.io/website-templates/<branch>/`
-- Auto-detects the site:
-  - If the branch has a `package.json` with a `build` script, it runs
-    `npm ci && npm run build` and publishes the build output
-    (`dist`, `build`, or `out`).
-  - Otherwise it publishes the static files as-is (root, or a `public`/`src`
-    folder if present).
+```html
+<script type="module" src="/cosmos/cosmos.js"></script>
 
-**One-time setup:** in repo **Settings → Pages**, set the source to
-**Deploy from a branch → `gh-pages` / root**. (The first Pages run creates the
-`gh-pages` branch automatically.)
-
-### PHP / WordPress
-
-PHP can't run on GitHub Pages or Vercel, so these get their own paths.
-
-**Preview (free, in the gallery)** — workflow: **Deploy WordPress to GitHub Pages**.
-It boots a real environment in CI, renders the site, crawls it to a **static
-snapshot**, and publishes it to `gh-pages/<branch>/` next to the other templates.
-
-- WordPress theme branch → boots WordPress (MariaDB + WP-CLI), copies the theme
-  folder(s) in, activates the theme, and crawls the homepage.
-- Plain PHP site branch → serves it with PHP's built-in server and crawls.
-- Auto-detects which: a folder with a `style.css` declaring `Theme Name:` ⇒
-  WordPress; otherwise plain PHP. You can override the theme to activate via the
-  `theme` input.
-- Caveat: the snapshot is static — the design renders exactly, but server-side
-  behaviour (form submits, AJAX, logins) won't run on Pages.
-
-**Install into a real WordPress** — workflow: **Release WordPress theme**.
-Builds an upload-ready theme `.zip` from the branch and attaches it as a workflow
-artifact (and, if you pass a `tag`, a GitHub Release). Install it via
-**Appearance → Themes → Add New → Upload**, or `wp theme install <zip> --activate`.
-
-### Vercel (per-deploy shareable preview URL)
-
-Workflow: **Deploy to Vercel**. Produces a unique preview URL each run, and can
-optionally promote to production.
-
-**One-time setup:** add these repo secrets (Settings → Secrets and variables →
-Actions):
-
-| Secret | Where to get it |
-| --- | --- |
-| `VERCEL_TOKEN` | https://vercel.com/account/tokens |
-| `VERCEL_ORG_ID` | `.vercel/project.json` after running `vercel link`, or Vercel project settings |
-| `VERCEL_PROJECT_ID` | same as above |
-
-## Adding a new template
-
-```bash
-git checkout main
-git checkout -b <branch-name>     # e.g. portfolio
-# ...build the site...
-git add -A && git commit -m "<branch-name> template"
-git push -u origin <branch-name>
+<section style="position:relative; height:100vh">
+  <cosmos-scene scene="sunrise" style="position:absolute; inset:0"></cosmos-scene>
+  <h1 style="position:relative">Your headline</h1>
+</section>
 ```
 
-Then deploy it from the Actions tab as described above.
+It fills whatever size you give it. Opening the HTML file by double-click will not work; it needs a web server.
+
+- **React, Next.js, Vue:** put `cosmos.js` and `textures/` in `public/cosmos/`, load the script tag above, and use the tag in your markup.
+- **Framer, Webflow, WordPress, Wix:** host the `dist` folder anywhere and use an iframe: `<iframe src="https://your-host/embed.html?scene=dawn&speed=2" style="border:0;width:100%;height:100%"></iframe>`
+- **Textures on another domain:** set `assets="https://cdn.example.com/textures/"`. That domain must allow cross-origin requests (CORS).
+
+## Settings
+
+| Attribute | Meaning |
+|---|---|
+| `scene` | `sunrise`, `globe`, `horizon`, `pacific`, `dawn`, `moon`, `earthrise`, `solar-system` |
+| `x`, `y` | Centre of the body, 0 to 1 from the top left. Can go past 1 to push it off the edge |
+| `size` | Diameter relative to the shorter side. `1` touches both edges. For `solar-system` it is zoom |
+| `speed` | Rotation speed. `1` is the default, `0` stops rotation |
+| `interactive` | Lets visitors drag to rotate |
+| `quality` | `low`, `medium`, `high` (2K, 4K, 8K maps). Left out, it is chosen from the size on screen and the device |
+| `assets` | Folder holding the textures, if not next to `cosmos.js` |
+
+Events: `ready` (visible), `sharp` (final textures in), `error`, `unsupported` (no WebGL; the element's CSS background shows instead).
+
+It pauses when off screen or in a hidden tab, shows a still image to visitors who prefer reduced motion, and lowers its resolution if the GPU cannot keep up.
+
+New looks: add an entry to `SCENES` in `src/cosmos.js`, then run `npm run build`.
+
+# Cars
+
+Copy `dist/car.js` and the `dist/cars/` folder to the site, side by side. Then:
+
+```html
+<script type="module" src="/assets/car.js"></script>
+
+<car-scene car="488gtb" stage="none" interactive style="height:70vh"></car-scene>
+```
+
+`stage="none"` has a transparent background, so the car, its shadow and its reflection sit directly on your own page.
+
+| Attribute | Meaning |
+|---|---|
+| `car` | `aventador`, `488gtb`, `one77` |
+| `on` | Lights and engine: lamps flick on, light falls on the floor, the body shivers at idle. Remove it to switch off |
+| `drive` | Wheels turn, the road and studio lights rush past. Removing it brakes, with brake lights |
+| `doors` | Opens the scissor doors (Aventador only) |
+| `color` | Any CSS colour for the paint. Fades from the old one |
+| `view` | `hero`, `front`, `side`, `rear`, `top`, `wheel`. The camera glides between them |
+| `stage` | `studio` (dark), `white`, `none` (transparent) |
+| `x`, `y`, `size` | Position (0 to 1) and zoom |
+| `spin` | Turntable speed in degrees per second. Left out, the car stands still |
+| `interactive` | Drag to look around. Tap the body for `on`, a wheel for `drive`, an Aventador door for `doors` |
+| `assets` | Folder holding the `.glb` files, if not next to `car.js` |
+
+Change them any time from your own buttons: `car.toggleAttribute('on')`, `car.setAttribute('view', 'rear')`. Events: `ready`, `change` (after a tap), `error`, `unsupported`.
+
+It pauses off screen, respects reduced motion and lowers its resolution on slow GPUs, like the space scenes. Iframe version: `embed.html?car=one77&view=rear&on&interactive`.
+
+## Commands
+
+- `npm start` builds and serves the demos at http://localhost:5180
+- `npm run bake:cars` rebuilds `dist/cars` from the original models in `source/cars` (about a minute per car). The originals are too big for git: download them from the links under Credits
+- `python source/bake_textures.py` rebuilds `dist/textures` from the originals in `source/textures` (needs Pillow and NumPy)
+
+## Credits (keep these when you publish)
+
+Planet, Moon, Sun and star textures: [Solar System Scope](https://www.solarsystemscope.com/textures/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified. **This licence requires a visible credit**, for example in the site footer or an about page.
+Lunar elevation: NASA's Scientific Visualization Studio. Earth relief map: three.js examples. Three.js: MIT licence.
+
+Car models, all [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified (**visible credit required**):
+- [Lamborghini Aventador LP 700-4](https://sketchfab.com/3d-models/free-lamborghini-aventador-lp-700-4-df69d51ba10146f79c8c765810ca2132) by SDC PERFORMANCE
+- [Ferrari 488 GTB](https://sketchfab.com/3d-models/black-ferrari-488-gtb-e4d3246a89274efb9bb59068cad033f7) by RodyYassen
+- [Aston Martin One-77](https://sketchfab.com/3d-models/car-aston-martin-2-0f1fa6986d014857a2744c1b572f6904) by tejou
+
+The licences cover the 3D files only. Car names, badges and designs belong to their makers: do not suggest that Lamborghini, Ferrari or Aston Martin endorse a site, and get advice or permission before using them in commercial advertising.

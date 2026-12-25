@@ -1,0 +1,24 @@
+{
+  "name": "website-assets",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild src/cosmos.js src/car.js --bundle --minify --format=esm --target=es2022 --outdir=dist",
+    "start": "npm run build && esbuild --servedir=dist --serve=5180",
+    "bake:cars": "node source/bake_cars.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Realistic interactive 3D website assets: space scenes and cars, one web component each",
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "type": "module",
+  "private": true
+}

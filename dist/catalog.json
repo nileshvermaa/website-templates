@@ -1,0 +1,138 @@
+[
+  {
+    "id": "aventador",
+    "name": "Lamborghini Aventador",
+    "kind": "Car",
+    "text": "Scissor doors, start-up lights and spinning wheels",
+    "tag": "car-scene",
+    "script": "car.js",
+    "attrs": {
+      "car": "aventador"
+    },
+    "toggles": {
+      "on": "Lights",
+      "drive": "Drive",
+      "doors": "Doors"
+    },
+    "poster": "posters/aventador.webp",
+    "page": "cars.html?car=aventador",
+    "credit": {
+      "text": "3D model by SDC PERFORMANCE, modified, CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/free-lamborghini-aventador-lp-700-4-df69d51ba10146f79c8c765810ca2132"
+    }
+  },
+  {
+    "id": "488gtb",
+    "name": "Ferrari 488 GTB",
+    "kind": "Car",
+    "text": "Clear-coated paint over a polished, reflecting floor",
+    "tag": "car-scene",
+    "script": "car.js",
+    "attrs": {
+      "car": "488gtb"
+    },
+    "toggles": {
+      "on": "Lights",
+      "drive": "Drive"
+    },
+    "poster": "posters/488gtb.webp",
+    "page": "cars.html?car=488gtb",
+    "credit": {
+      "text": "3D model by RodyYassen, modified, CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/black-ferrari-488-gtb-e4d3246a89274efb9bb59068cad033f7"
+    }
+  },
+  {
+    "id": "one77",
+    "name": "Aston Martin One-77",
+    "kind": "Car",
+    "text": "Full cabin behind real glass, in any paint colour",
+    "tag": "car-scene",
+    "script": "car.js",
+    "attrs": {
+      "car": "one77"
+    },
+    "toggles": {
+      "on": "Lights",
+      "drive": "Drive"
+    },
+    "poster": "posters/one77.webp",
+    "page": "cars.html?car=one77",
+    "credit": {
+      "text": "3D model by tejou, modified, CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/car-aston-martin-2-0f1fa6986d014857a2744c1b572f6904"
+    }
+  },
+  {
+    "id": "sunrise",
+    "name": "Sunrise from orbit",
+    "kind": "Space",
+    "text": "City lights, aurora and a ray-marched atmosphere",
+    "tag": "cosmos-scene",
+    "script": "cosmos.js",
+    "attrs": {
+      "scene": "sunrise"
+    },
+    "toggles": {},
+    "poster": "posters/sunrise.webp",
+    "page": "space.html?scene=sunrise",
+    "credit": {
+      "text": "Planet maps by Solar System Scope, CC BY 4.0",
+      "url": "https://www.solarsystemscope.com/textures/"
+    }
+  },
+  {
+    "id": "globe",
+    "name": "Living Earth",
+    "kind": "Space",
+    "text": "8K maps with moving clouds and sun glint",
+    "tag": "cosmos-scene",
+    "script": "cosmos.js",
+    "attrs": {
+      "scene": "globe"
+    },
+    "toggles": {},
+    "poster": "posters/globe.webp",
+    "page": "space.html?scene=globe",
+    "credit": {
+      "text": "Planet maps by Solar System Scope, CC BY 4.0",
+      "url": "https://www.solarsystemscope.com/textures/"
+    }
+  },
+  {
+    "id": "earthrise",
+    "name": "Earthrise",
+    "kind": "Space",
+    "text": "The Earth seen over a cratered lunar horizon",
+    "tag": "cosmos-scene",
+    "script": "cosmos.js",
+    "attrs": {
+      "scene": "earthrise"
+    },
+    "toggles": {},
+    "poster": "posters/earthrise.webp",
+    "page": "space.html?scene=earthrise",
+    "credit": {
+      "text": "Planet maps by Solar System Scope, CC BY 4.0",
+      "url": "https://www.solarsystemscope.com/textures/"
+    }
+  },
+  {
+    "id": "solar-system",
+    "name": "Solar system",
+    "kind": "Space",
+    "text": "Every planet in orbit around a burning sun",
+    "tag": "cosmos-scene",
+    "script": "cosmos.js",
+    "attrs": {
+      "scene": "solar-system"
+    },
+    "toggles": {},
+    "poster": "posters/solar-system.webp",
+    "page": "space.html?scene=solar-system",
+    "credit": {
+      "text": "Planet maps by Solar System Scope, CC BY 4.0",
+      "url": "https://www.solarsystemscope.com/textures/"
+    }
+  }
+]

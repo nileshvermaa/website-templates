@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D asset</title>
+<style>html,body,cosmos-scene,car-scene{margin:0;width:100%;height:100%} cosmos-scene{background:#010207}</style>
+</head>
+<body><script>
+  // For iframes: embed.html?scene=dawn&size=0.8&speed=2&interactive  or  embed.html?car=488gtb&view=rear&on&interactive
+  const q = new URLSearchParams(location.search), car = q.has('car'), el = document.createElement(car ? 'car-scene' : 'cosmos-scene');
+  import(car ? './car.js' : './cosmos.js');
+  for (const k of car ? ['car', 'color', 'view', 'stage', 'on', 'doors', 'drive', 'x', 'y', 'size', 'spin', 'interactive'] : ['scene', 'x', 'y', 'size', 'speed', 'quality', 'interactive']) if (q.has(k)) el.setAttribute(k, q.get(k));
+  document.body.append(el);
+</script></body></html>
