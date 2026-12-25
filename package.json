@@ -1,13 +1,14 @@
 {
   "name": "commercial-space-planner",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "rolldown scripts/check.ts -o node_modules/.tmp/check.mjs --platform node && node node_modules/.tmp/check.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^6.0.1",

@@ -1,46 +1,31 @@
-# Plot Studio - Commercial Space Planner
+# Plot Studio
 
-Production-grade React web app for planning cafes, co-working offices, boutiques,
-and restaurants in measured 3D.
+An architectural space planner that runs in the browser. Draw a floor plan to true dimensions, furnish it, see it in 3D as you work, and walk through it.
 
-## Stack
+**Live:** https://nileshvermaa.github.io/website-templates/commercial-space-planner/
 
-- React 19 + TypeScript
-- Vite
-- Three.js for the interactive planning canvas
-- jsPDF for client-side layout sheet exports
-- Vanilla CSS with a product-specific design system
+![A 3 BHK flat shown as an open 3D model](public/hero.jpg)
 
-## What It Does
+## What it does
 
-- Load commercial starter templates.
-- Place, select, drag, rotate, and delete fixtures.
-- Switch between measured floor-plan and 3D camera modes.
-- Recolor branded fixtures from a global brand palette.
-- Track capacity, density, recommended occupancy, exits, and fit-out cost.
-- Visualize animated fire-egress paths.
-- Export a client-ready PDF layout sheet.
+- **Start from something.** Flats from studio to 4 BHK, a villa, a bungalow, offices, cafés, shops, a clinic, a gym, a school, a warehouse, and towers. Stretch or mirror a plan before you open it, trace over a photo of an existing plan, or begin with an empty sheet.
+- **Draw.** Walls, rooms, floor areas, dimensions and notes. Snap to walls and neighbours, or type an exact length while drawing (`3.5`, `350cm`, `12'6"`).
+- **Edit in plan or in 3D.** Both views are the same model, so a change in one shows in the other. Nudge by 1 mm, 1 cm or 10 cm, or type positions and clear distances.
+- **Choose.** More than 250 elements: furniture, kitchens, baths, office, retail, plants, lighting, stairs, roofs, cars. Every one can be resized and recoloured. Doors, windows, curtains and blinds, floor and wall finishes, and whole-project styles.
+- **Stack floors.** Copy, reorder and set heights. View one floor or the whole building.
+- **Look.** Sun by hour, month and latitude, section cut, standard elevations, walk mode.
+- **Check.** Room sizes, daylight, door swings, overlaps, seating and escape distance. These are rules of thumb, not a building code.
+- **Measure.** Room, door and window schedules, and a budget with rates you can change. The starting rates are rough guesses.
+- **Take it with you.** PDF sheets to scale, DXF, SVG, PNG, GLB, CSV, a project file, or a link that contains the drawing. Projects are saved in the browser; nothing is uploaded.
 
-## Architecture
-
-- `src/App.tsx` owns React state and product UI.
-- `src/planner/catalog.ts` contains typed fixture metadata, template data, and Three.js object builders.
-- `src/planner/metrics.ts` calculates capacity, density, exits, and costs.
-- `src/planner/scene-engine.ts` owns Three.js rendering, camera controls, picking, dragging, egress animation, and snapshots.
-- `src/styles/app.css` contains the visual system and responsive layout.
-
-This structure keeps the Three.js engine isolated from React panels, making it
-straightforward to add future features such as saved projects, accounts,
-collaboration, custom asset uploads, constraint solving, or backend persistence.
-
-## Development
+## Run it
 
 ```sh
 npm install
 npm run dev
-npm run build
+npm run check   # every starting plan is a usable building, and the maths holds
 npm run lint
+npm run build
 ```
 
-The Vite config uses `base: './'` so this branch can be deployed under a
-GitHub Pages subpath such as `/website-templates/commercial-space-planner/`.
+React 19, TypeScript, Vite, Three.js and jsPDF. All models are generated in code, so there are no asset files to load.

@@ -1,0 +1,30 @@
+import { useEffect, useRef, useState } from 'react'
+import { mirrorSelection, rotateSelection } from '../model/commands.ts'
+import { duplicateSelection, get, removeSelection, setShow, setUI, toast, use } from '../model/store.ts'
+import { Stage } from '../view/scene.ts'
+import { download, slug } from '../export/files.ts'
+import { Btn, Icon, Menu, Seg, Slide, Toggle } from './bits.tsx'
+import { stage } from './stage.ts'
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], CAMS: [string, string][] = [['iso', 'Corner'], ['back', 'Other corner'], ['low', 'Eye level'], ['top', 'Top'], ['south', 'Front'], ['north', 'Back'], ['west', 'Left side'], ['east', 'Right side']]
+const clock = (h: number) => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`
+export default function Scene3D() {
+  const canvas = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLDivElement>(null), [bad, setBad] = useState(false), ui = use((s) => s.ui), walk = ui.view === 'walk', { show } = ui, one = ui.sel.length === 1 ? ui.sel[0].kind : '', many = use((s) => (s.doc?.levels.length ?? 1) > 1)
+  useEffect(() => {
+    let s: Stage; try { s = new Stage(canvas.current!) } catch (e) { console.error(e); queueMicrotask(() => setBad(true)); return } stage.now = s
+    s.onAnchor = (p) => { const b = bar.current; if (!b) return; if (!p) { b.style.visibility = 'hidden'; return } const w = canvas.current!.clientWidth, h = canvas.current!.clientHeight; b.style.visibility = 'visible'; b.style.transform = `translate(${Math.min(w - b.offsetWidth - 8, Math.max(8, p.x - b.offsetWidth / 2))}px,${Math.min(h - 100, Math.max(60, p.y - 54))}px)` }
+    if (import.meta.env.DEV) Object.assign(window, { stage: s }); return () => { stage.now = null; s.dispose() }
+  }, [])
+  const shot = () => { const u = stage.now?.picture(2560); if (u) { download(u, `${slug(get().doc!.name)}-3d.jpg`); toast('Picture saved.') } }
+  const stick = (e: React.PointerEvent<HTMLDivElement>) => { const s = stage.now; if (!s) return; const el = e.currentTarget, b = el.getBoundingClientRect(), k = el.firstElementChild as HTMLElement; if (e.type === 'pointerdown') el.setPointerCapture(e.pointerId); if (e.type === 'pointerup' || e.type === 'pointercancel') { s.stick = { x: 0, y: 0 }; k.style.transform = ''; return } if (!e.buttons) return; let x = (e.clientX - b.left - b.width / 2) / (b.width / 2), y = (e.clientY - b.top - b.height / 2) / (b.height / 2); const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n } s.stick = { x, y }; k.style.transform = `translate(${x * 34}px,${y * 34}px)` }
+  return <div className="scene"><canvas ref={canvas} aria-label="3D view. Drag to look around, scroll to zoom, click to select." />
+    {bad && <p className="nogl">This browser could not start 3D graphics. The plan view still works. Turning on hardware acceleration in the browser's settings usually fixes it.</p>}
+    {!walk && <><div className="tb3">
+      <Menu n="camera" label="Camera" side="left">{(close) => <div className="cams">{CAMS.map(([k, n]) => <button type="button" key={k} onClick={() => { stage.now?.view(k); close() }}>{n}</button>)}</div>}</Menu>
+      <Menu n="sun" label="Sun and section" side="left"><Slide label="Time of day" min={5} max={21} step={0.25} value={ui.hour} text={clock(ui.hour)} set={(hour) => setUI({ hour })} /><Slide label="Month" min={0} max={11} step={1} value={ui.month} text={MONTHS[ui.month]} set={(month) => setUI({ month })} /><Slide label="Cut through the building" min={0.02} max={1} step={0.01} value={ui.section} text={ui.section >= 1 ? 'Off' : `${Math.round(ui.section * 100)}%`} set={(section) => setUI({ section })} /><Toggle label="Shadows" on={show.shadows} set={(v) => setShow({ shadows: v })} /><Toggle label="Fine shading when still" note="Turn off on a slow computer" on={ui.quality === 'high'} set={(v) => setUI({ quality: v ? 'high' : 'fast' })} /></Menu>
+      <Menu n="eye" label="What to show" side="left"><Seg label="Walls" value={ui.walls3d} set={(walls3d) => setUI({ walls3d })} options={[['auto', 'Auto'], ['full', 'Full'], ['low', 'Cut low']]} /><Toggle label="Whole building" on={show.allLevels} set={(v) => { setShow({ allLevels: v }); requestAnimationFrame(() => stage.now?.view('iso')) }} note="Every floor, with outside walls" /><Toggle label="Roofs" on={show.roof} set={(v) => setShow({ roof: v })} /><Toggle label="Furniture" on={show.items} set={(v) => setShow({ items: v })} /></Menu>
+      <Btn n="fit" label="Fit to view" onClick={() => stage.now?.view('iso')} /><button type="button" className={`ib wide${show.allLevels ? ' on' : ''}`} aria-pressed={show.allLevels} title={many ? 'Switch between one floor and the whole building' : 'Switch between open rooms and the finished outside'} onClick={() => { setShow({ allLevels: !show.allLevels }); requestAnimationFrame(() => stage.now?.view('iso')) }}><Icon n="home" /><span>{show.allLevels ? 'Look inside' : 'Outside'}</span></button><Btn n="image" label="Save picture" onClick={shot} /></div>
+      <div className="floatbar" ref={bar} style={{ visibility: 'hidden' }}>{one !== 'room' && <><Btn n="rotate" label="Turn 90°" onClick={() => (one === 'opening' ? mirrorSelection('y') : rotateSelection(90))} /><Btn n="mirror" label="Mirror" onClick={() => mirrorSelection()} /><Btn n="copy" label="Duplicate" onClick={duplicateSelection} /><Btn n="trash" label="Delete" onClick={removeSelection} /></>}<Btn n="paint" label="Finishes" onClick={() => setUI({ panel: 'finishes' })} /></div></>}
+    {walk && <><p className="hint" role="status">Drag to look. W A S D or arrows to walk, Shift to hurry, click doors to open them, stairs change floor.</p><div className="stick" onPointerDown={stick} onPointerMove={stick} onPointerUp={stick} onPointerCancel={stick} aria-label="Walk"><i /></div><button type="button" className="btn leave" onClick={() => setUI({ view: window.innerWidth < 900 ? '3d' : 'split' })}><Icon n="close" size={16} />Stop walking</button></>}
+  </div>
+}

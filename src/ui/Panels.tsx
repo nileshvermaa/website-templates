@@ -1,0 +1,38 @@
+import { useState } from 'react'
+import { checkLevel } from '../model/checks.ts'
+import { escapeRoutes } from '../model/escape.ts'
+import { fmtArea } from '../model/plan.ts'
+import { FX, money, takeOff } from '../model/quantities.ts'
+import type { Row } from '../model/quantities.ts'
+import { activeLevel, edit, get, newLevel, setShow, setUI, use } from '../model/store.ts'
+import { cloneLevel } from '../model/templates.ts'
+import { mm } from '../model/types.ts'
+import type { Doc } from '../model/types.ts'
+import { Btn, Icon, Num, Toggle } from './bits.tsx'
+import { reveal } from './actions.ts'
+
+const ORD = ['Ground floor', 'First floor', 'Second floor', 'Third floor', 'Fourth floor', 'Fifth floor']
+const go = (id: string) => setUI({ level: id, sel: [] })
+export function Floors() {
+  const d = use((s) => s.doc)!, id = use((s) => s.ui.level), below = use((s) => s.ui.show.below), all = use((s) => s.ui.show.allLevels), [times, setTimes] = useState(1), k = d.levels.findIndex((l) => l.id === id)
+  const put = (f: (l: Doc['levels']) => Doc['levels'], next?: string) => { edit((q) => ({ ...q, levels: f(q.levels) })); if (next) go(next) }, move = (n: number) => put((l) => { const o = [...l], [x] = o.splice(k, 1); o.splice(k + n, 0, x); return o })
+  const copy = () => { const src = d.levels[k], made = Array.from({ length: times }, (_, i) => ({ ...cloneLevel(src), name: ORD[k + 1 + i] ?? `Floor ${k + 1 + i}` })); put((l) => [...l.slice(0, k + 1), ...made, ...l.slice(k + 1)], made[made.length - 1].id) }
+  const shell = () => { const src = d.levels[k], c = cloneLevel(src), n = { ...c, name: ORD[k + 1] ?? `Floor ${k + 1}`, items: c.items.filter((i) => i.key.startsWith('column') || i.key === 'lift'), zones: [], dims: [], notes: [] }; put((l) => [...l.slice(0, k + 1), n, ...l.slice(k + 1)], n.id) }
+  return <><header><small>{d.levels.length} {d.levels.length === 1 ? 'floor' : 'floors'}</small><h2>Floors</h2></header><ol className="floors" reversed>{[...d.levels].reverse().map((l) => <li key={l.id} className={l.id === id ? 'on' : ''}><button type="button" onClick={() => go(l.id)} aria-current={l.id === id}><Icon n="layers" size={16} /></button><input value={l.name} aria-label="Floor name" maxLength={60} onFocus={() => { if (id !== l.id) go(l.id) }} onChange={(e) => edit((q) => ({ ...q, levels: q.levels.map((v) => (v.id === l.id ? { ...v, name: e.target.value } : v)) }), `~fn${l.id}`)} /><small>{l.height.toFixed(2)} m</small></li>)}</ol>
+    <div className="acts"><Btn n="up" label="Move this floor up" disabled={k >= d.levels.length - 1} onClick={() => move(1)} /><Btn n="down" label="Move this floor down" disabled={k <= 0} onClick={() => move(-1)} /><Btn n="trash" label="Delete this floor" disabled={d.levels.length < 2} onClick={() => put((l) => l.filter((q) => q.id !== id), d.levels[k ? k - 1 : 1].id)} /></div>
+    <section><h3>Add a floor above this one</h3><button type="button" className="btn" onClick={() => { const n = newLevel(ORD[k + 1] ?? `Floor ${k + 1}`, d.levels[k].height); put((l) => [...l.slice(0, k + 1), n, ...l.slice(k + 1)], n.id); setShow({ below: true }) }}><Icon n="plus" size={16} />Empty floor</button><button type="button" className="btn" onClick={shell}><Icon n="copy" size={16} />Same walls, no furniture</button><div className="g2"><Num label="Copies" value={times} plain min={1} max={60} step={1} set={(v) => setTimes(Math.round(v))} /><button type="button" className="mini" onClick={copy}>Copy whole floor × {times}</button></div></section>
+    <section><h3>View</h3><Toggle label="Show the floor below on the plan" on={below} set={(v) => setShow({ below: v })} /><Toggle label="Show the whole building in 3D" on={all} set={(v) => setShow({ allLevels: v })} /></section></>
+}
+export function Checks() {
+  const d = use((s) => s.doc)!, l = use((s) => activeLevel(s))!, esc = use((s) => s.ui.show.escape), [every, setEvery] = useState(false), list = (every ? d.levels : [l]).flatMap((q) => checkLevel(d, q)), t = takeOff(d), far = escapeRoutes(l, d.levels[0] === l).routes.reduce((m, r) => Math.max(m, r.length ?? 0), 0)
+  return <><header><small>{list.length ? `${list.length} to look at` : 'All clear'}</small><h2>Checks</h2></header><p className="tip">Rules of thumb for space, light and ways out. They help you catch mistakes early, and do not replace local building rules or a professional's sign-off.</p><Toggle label="Check every floor" on={every} set={setEvery} /><Toggle label="Draw escape routes on the plan" note={far ? `Longest on this floor: ${far.toFixed(1)} m` : undefined} on={esc} set={(v) => { setShow({ escape: v }); if (v && get().ui.view === '3d') setUI({ view: 'split' }) }} />
+    <ul className="checks">{list.slice(0, 200).map((c) => <li key={c.id} className={c.tone}><button type="button" onClick={() => reveal(c.level, c.sel)}><Icon n={c.tone === 'info' ? 'help' : 'alert'} size={16} /><span>{c.text}{every && <small>{d.levels.find((q) => q.id === c.level)?.name}</small>}</span></button></li>)}</ul>{!list.length && <p className="ok"><Icon n="check" />Nothing stands out.</p>}
+    <dl className="big"><div><dt>Seats</dt><dd>{t.seats}</dd></div><div><dt>Beds</dt><dd>{t.beds}</dd></div><div><dt>Typical occupancy</dt><dd>{t.people || '–'}</dd></div></dl></>
+}
+export function Costs() {
+  const d = use((s) => s.doc)!, t = takeOff(d), [tab, setTab] = useState<'cost' | 'rooms' | 'doors'>('cost'), by = new Map<string, Row[]>(); for (const r of t.rows) by.set(r.group, [...(by.get(r.group) ?? []), r]); const sum = (r: Row[]) => r.reduce((s, q) => s + q.total, 0), [fx] = FX[d.currency]
+  return <><header><small>Whole project</small><h2>{money(t.total, d.currency)}</h2></header><div className="chips">{([['cost', 'Budget'], ['rooms', 'Rooms'], ['doors', 'Doors, windows']] as const).map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</div>
+    {tab === 'cost' && <><p className="tip">Quantities are measured from the drawing. Rates are starting guesses: change any of them to match your quotes.</p>{[...by].sort((a, b) => sum(b[1]) - sum(a[1])).map(([g, rows]) => <details key={g}><summary>{g}<b>{money(sum(rows), d.currency)}</b></summary><table><tbody>{rows.sort((a, b) => b.total - a.total).map((r) => <tr key={r.key}><td>{r.name}<small>{r.unit === 'no.' ? r.qty : r.qty.toFixed(1)} {r.unit}</small></td><td><Num label={`Rate per ${r.unit}`} value={Math.round(r.rate * fx)} plain min={0} max={1e9} step={1} set={(v) => { if (r.key.startsWith('i:') && d.levels.some((l) => l.items.some((i) => i.id === r.key.slice(2)))) edit((q) => ({ ...q, levels: q.levels.map((l) => ({ ...l, items: l.items.map((i) => (i.id === r.key.slice(2) ? { ...i, price: v / fx } : i)) })) })); else edit((q) => ({ ...q, rates: { ...q.rates, [r.key]: v / fx } })) }} /></td><td>{money(r.total, d.currency)}</td></tr>)}</tbody></table></details>)}</>}
+    {tab === 'rooms' && <table className="list"><thead><tr><th>Room</th><th>Area</th></tr></thead><tbody>{t.rooms.map((r, i) => <tr key={i}><td>{r.name}<small>{d.levels.length > 1 ? `${r.level}, ` : ''}{r.floor.toLowerCase()}{r.seats ? `, ${r.seats} seats` : ''}</small></td><td>{fmtArea(r.area, d.units)}</td></tr>)}<tr><td><b>Carpet area</b></td><td><b>{fmtArea(t.carpet, d.units)}</b></td></tr><tr><td><b>Built-up area</b></td><td><b>{fmtArea(t.built, d.units)}</b></td></tr></tbody></table>}
+    {tab === 'doors' && <table className="list"><thead><tr><th>Mark</th><th>Type and size</th><th>No.</th></tr></thead><tbody>{t.openings.map((o) => <tr key={o.mark}><td>{o.mark}</td><td>{o.name}<small>{mm(o.w).toFixed(2)} × {mm(o.h).toFixed(2)} m, sill {o.sill.toFixed(2)}</small></td><td>{o.n}</td></tr>)}</tbody></table>}</>
+}
