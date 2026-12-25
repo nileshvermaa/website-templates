@@ -2,7 +2,7 @@
   "name": "website-assets",
   "version": "1.0.0",
   "scripts": {
-    "build": "esbuild src/cosmos.js src/car.js --bundle --minify --format=esm --target=es2022 --outdir=dist",
+    "build": "esbuild src/cosmos.js src/car.js src/asset.js --bundle --minify --format=esm --target=es2022 --outdir=dist",
     "start": "npm run build && esbuild --servedir=dist --serve=5180",
     "bake:cars": "node source/bake_cars.mjs"
   },

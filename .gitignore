@@ -8,6 +8,7 @@ node_modules/
 # built by `npm run build`; the rest of dist (pages, models, textures) is source
 dist/car.js
 dist/cosmos.js
+dist/asset.js
 # originals, up to 116 MB each: see README for where to download them
 source/cars/
 source/textures/
